@@ -8,6 +8,11 @@
 
 `default_nettype none
 
+// Decorative Metal4 die face. Geometry is macros/die_face.gds; no ports.
+(* blackbox *) (* keep *)
+module die_face ();
+endmodule
+
 module tt_um_dice (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
@@ -173,6 +178,10 @@ module tt_um_dice (
   end
 
   assign uo_out = {rolling_dp, seg};
+
+  // Placed by src/config.json MACROS. No pins, so it does not change the die.
+  (* keep *)
+  die_face die_art ();
 
   wire _unused = &{ena, uio_in, ui_in[7:1], 1'b0};
 

@@ -31,6 +31,27 @@
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
 
+  "//": "Silicon art (https://tinytapeout.com/guides/creating-silicon-art/).",
+  "//": "Metal4 five-pip face in the gap between VGND 22.18-23.78 and VPWR 57.75-59.35.",
+  "//": "Pitch/offset stay at the shuttle defaults. The default 10 um macro halo would",
+  "//": "trim those straps, so the halo is 1.5 um (art still clears the straps by 2.985 um).",
+  "FP_PDN_HORIZONTAL_HALO": 1.5,
+  "FP_PDN_VERTICAL_HALO": 1.5,
+  "MACROS": {
+    "die_face": {
+      "instances": {
+        "die_art": {
+          "location": [26.765, 66.360],
+          "orientation": "N"
+        }
+      },
+      "gds": ["dir::../macros/die_face.gds"],
+      "lef": ["dir::../macros/die_face.lef"]
+    }
+  },
+  "IGNORE_DISCONNECTED_MODULES": ["die_face", "die_art"],
+  "ERROR_ON_DISCONNECTED_PINS": false,
+
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",

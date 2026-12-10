@@ -27,9 +27,15 @@ The face is taken from the next LFSR value’s low three bits with **rejection s
 
 Clock is the Tiny Tapeout wrapper clock. `info.yaml` documents 10 MHz as a demoboard-friendly rate; the logic is synchronous and does not hard-code that period (simulation uses a faster animation divider via `` `ifdef SIM ``).
 
-### GDS artwork (planned)
+### GDS artwork
 
-Digital bring-up does not include metal die artwork yet. Phase 2: cube-face + pip artwork in fill/manual metal (or a documented placeholder in `docs/`) so the tile *looks* like a die in GDS as well as on the 7-seg.
+A five-pip die face is drawn in Metal4, in the open gap between the first ground strap and the next power strap, so the artwork does not short the rails. It is a fixed macro (`die_face` / `die_art`) with no pins. The 7-seg logic is unchanged.
+
+![Five-pip Metal4 die face](die_face.png)
+
+The same face on the 1x1 tile (red VPWR, green VGND, gold art):
+
+![Die face between the power straps](die_on_tile.png)
 
 ## How to test
 

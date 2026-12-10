@@ -14,7 +14,9 @@ Entropy is **toy-grade** (button timing + sync-chain metastability bit + xorshif
 
 | Path | Role |
 |------|------|
-| `src/project.v` | RTL (`tt_um_dice`) |
+| `src/project.v` | RTL (`tt_um_dice`) plus the empty `die_face` art blackbox |
+| `src/config.json` | LibreLane config, including the art macro placement |
+| `macros/` | Metal4 die-face GDS/LEF and `gen_die_face.py` |
 | `info.yaml` | TT project metadata / pinout |
 | `docs/info.md` | Datasheet stub |
 | `test/` | cocotb RTL tests |
@@ -55,12 +57,10 @@ Coverage: defined outputs after reset, roll range 1–6, idle holds last face, r
 
 ## Status
 
-**Implemented:** RTL, pinout, reset behaviour, roll FSM, cocotb tests, README/datasheet stub.
+**Implemented:** RTL, pinout, reset behaviour, roll FSM, cocotb tests, README/datasheet stub, Metal4 five-pip die-face macro.
 
 **TODO:**
 
-- GDS die artwork (cube face + pips) — phase 2; digital path is intentionally unblocked first.
-- Confirm GitHub Actions Pages / CI on the published repo.
 - Optional: debounce length tweak after demoboard bring-up.
 
 ## License
