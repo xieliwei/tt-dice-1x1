@@ -58,9 +58,10 @@ WINDOW = (4.000, 5.000, 342.600, 155.200)
 STRAP_CLEAR = 1.050
 # COVER macro edge to strap metal. CLASS COVER does not trim the straps.
 MACRO_CLEAR = 0.150
-# Router blockage beyond the drawn metal. Raster pitch can miss by ~0.2,
-# so the remaining halo stays above the 0.46 µm Metal4 space.
-OBS_BLOAT = 0.750
+# Drawn metal is this pitch, axis-aligned. Magic DRC rejected the curved
+# outlines (2466 errors on the first GDS of this art). 0.80 µm is above
+# the 0.50 µm width and the 0.60 µm space, and it is on the 0.005 µm grid.
+PITCH = 0.800
 # Opening radius. Strokes in the PNG are about 2 µm; this removes pixel stairs.
 OPEN_R = 0.420
 # Rules we stay above. Thin Metal4 is 0.28. Thick-top LEF is 0.44 / 0.46 / 0.5625.
@@ -386,6 +387,87 @@ def _covers(rects, polys, width, height) -> None:
         raise SystemExit(f"obstruction misses {missed} metal samples")
 
 
+def _merge_runs(rects: list[tuple[float, float, float, float]]) -> list[tuple[float, float, float, float]]:
+    if not rects:
+        return []
+    rects = sorted(rects, key=lambda r: (r[0], r[2], r[1]))
+    merged = [rects[0]]
+    for x0, y0, x1, y1 in rects[1:]:
+        px0, py0, px1, py1 = merged[-1]
+        if x0 == px0 and x1 == px1 and abs(y0 - py1) < 1e-6:
+            merged[-1] = (px0, py0, px1, y1)
+        else:
+            merged.append((x0, y0, x1, y1))
+    return merged
+
+
+def manhattan(entry: dict) -> tuple[list[tuple[float, float, float, float]], list[tuple[float, float, float, float]]]:
+    """Local Metal4 rects and a one-pitch obstruction halo. No curves, no holes."""
+    width = snap(entry["x1"] - entry["x0"])
+    height = snap(entry["y1"] - entry["y0"])
+    ox, oy = entry["x0"], entry["y0"]
+    inset = PITCH
+    nx = int(np.floor((width - 2 * inset) / PITCH + 1e-6))
+    ny = int(np.floor((height - 2 * inset) / PITCH + 1e-6))
+    if nx < 1 or ny < 1:
+        raise SystemExit(f"{entry['name']} is too narrow for a {PITCH} µm stroke")
+    cols = np.arange(nx)
+    rows = np.arange(ny)
+    xx, yy = np.meshgrid(cols, rows)
+    pts = np.column_stack(
+        (
+            (ox + inset + (xx + 0.5) * PITCH).ravel(),
+            (oy + inset + (yy + 0.5) * PITCH).ravel(),
+        )
+    )
+    inside = np.zeros(pts.shape[0], dtype=bool)
+    for poly in entry["polys"]:
+        inside |= np.asarray(gdstk.inside(pts, [poly]), dtype=bool)
+    bits = inside.reshape(yy.shape)
+    extra = bits.copy()
+    h, w = bits.shape
+    for y in range(h - 1):
+        for x in range(w - 1):
+            a, b = bits[y, x], bits[y + 1, x + 1]
+            c, d = bits[y, x + 1], bits[y + 1, x]
+            if a and b and not c and not d:
+                extra[y, x + 1] = True
+            elif c and d and not a and not b:
+                extra[y, x] = True
+    bits = extra
+    runs = []
+    for y in range(h):
+        cols_on = np.flatnonzero(bits[y])
+        if cols_on.size == 0:
+            continue
+        breaks = np.flatnonzero(np.diff(cols_on) > 1)
+        starts = np.r_[cols_on[0], cols_on[breaks + 1]]
+        ends = np.r_[cols_on[breaks], cols_on[-1]]
+        y0 = snap(inset + y * PITCH)
+        y1 = snap(y0 + PITCH)
+        for c0, c1 in zip(starts, ends):
+            x0 = snap(inset + int(c0) * PITCH)
+            x1 = snap(inset + (int(c1) + 1) * PITCH)
+            runs.append((x0, y0, x1, y1))
+    metal = _merge_runs(runs)
+    for i, (x0, y0, x1, y1) in enumerate(metal):
+        if x1 - x0 > 10 and y1 - y0 > 10:
+            raise SystemExit(f"{entry['name']} rect {i} is wide metal {(x1 - x0):.2f} x {(y1 - y0):.2f}")
+        if x0 < inset - 1e-6 or y0 < inset - 1e-6 or x1 > width - inset + 1e-6 or y1 > height - inset + 1e-6:
+            raise SystemExit(f"{entry['name']} metal leaves the inset {(x0, y0, x1, y1)}")
+    obs = []
+    for x0, y0, x1, y1 in metal:
+        obs.append(
+            (
+                max(0.0, snap(x0 - PITCH)),
+                max(0.0, snap(y0 - PITCH)),
+                min(width, snap(x1 + PITCH)),
+                min(height, snap(y1 + PITCH)),
+            )
+        )
+    return metal, obs
+
+
 def write_outputs(placed: list[dict]) -> None:
     macros = ROOT / "macros"
     # Drop a previous combined library so the flow cannot pick the wrong top cell.
@@ -406,16 +488,15 @@ def write_outputs(placed: list[dict]) -> None:
         name = entry["name"]
         width = snap(entry["x1"] - entry["x0"])
         height = snap(entry["y1"] - entry["y0"])
-        local = local_polys(entry)
+        metal, rects = manhattan(entry)
+        entry["metal"] = metal
         lib = gdstk.Library(unit=1e-6, precision=1e-9)
         cell = lib.new_cell(name)
         cell.add(gdstk.rectangle((0, 0), (width, height), layer=PR_BNDRY[0], datatype=PR_BNDRY[1]))
-        for poly in local:
-            cell.add(poly)
+        for x0, y0, x1, y1 in metal:
+            cell.add(gdstk.rectangle((x0, y0), (x1, y1), layer=METAL4[0], datatype=METAL4[1]))
         lib.write_gds(macros / f"{name}.gds")
-        rects = obs_rects(local, width, height)
-        _covers(rects, local, width, height)
-        print(f"{name}: {len(local)} polygons, {len(rects)} obs rects", flush=True)
+        print(f"{name}: {len(metal)} metal rects, {len(rects)} obs rects", flush=True)
         lines = _lef_header()
         lines.extend(
             [
@@ -455,7 +536,7 @@ def write_outputs(placed: list[dict]) -> None:
     print(f"wrote {len(placed)} channel macros", flush=True)
 
 
-def render(art: list[gdstk.Polygon], placed: list[dict]) -> None:
+def render(placed: list[dict]) -> None:
     scale = 6
     tw, th = int(DIE[0] * scale) + 1, int(DIE[1] * scale) + 1
     img = Image.new("RGB", (tw, th), (24, 28, 22))
@@ -474,28 +555,11 @@ def render(art: list[gdstk.Polygon], placed: list[dict]) -> None:
         fill_rect(x0, STRAP_Y[0], x1, STRAP_Y[1], (176, 72, 58))
     for x0, x1 in VGND:
         fill_rect(x0, STRAP_Y[0], x1, STRAP_Y[1], (48, 122, 92))
-
-    # Point-in-polygon so the slit-encoded holes stay open.
-    bits = np.zeros((th, tw), dtype=bool)
-    for poly in art:
-        bb = poly.bounding_box()
-        c0 = max(0, int(np.floor(bb[0][0] * scale)))
-        c1 = min(tw, int(np.ceil(bb[1][0] * scale)))
-        r0 = max(0, int(np.floor((DIE[1] - bb[1][1]) * scale)))
-        r1 = min(th, int(np.ceil((DIE[1] - bb[0][1]) * scale)))
-        if c1 <= c0 or r1 <= r0:
-            continue
-        cols = np.arange(c0, c1)
-        rows = np.arange(r0, r1)
-        xx, yy = np.meshgrid(cols, rows)
-        pts = np.column_stack(
-            ((xx.ravel() + 0.5) / scale, DIE[1] - (yy.ravel() + 0.5) / scale)
-        )
-        inside = np.asarray(gdstk.inside(pts, [poly]), dtype=bool).reshape(yy.shape)
-        bits[r0:r1, c0:c1] |= inside
-    arr = np.array(img)
-    arr[bits] = (232, 196, 96)
-    out = Image.fromarray(arr, "RGB")
+    for entry in placed:
+        ox, oy = entry["x0"], entry["y0"]
+        for x0, y0, x1, y1 in entry["metal"]:
+            fill_rect(ox + x0, oy + y0, ox + x1, oy + y1, (232, 196, 96))
+    out = img
     path = ROOT / "docs" / "dice_metal_preview.png"
     out.save(path, optimize=True)
     print(f"wrote {path.name} ({path.stat().st_size} bytes), macros {len(placed)}", flush=True)
@@ -505,8 +569,8 @@ def main() -> None:
     art = build_art()
     check(art)
     placed = slice_channels(art)
-    render(art, placed)
     write_outputs(placed)
+    render(placed)
 
 
 if __name__ == "__main__":
