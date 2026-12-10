@@ -66,7 +66,7 @@ svg .w{fill:none;stroke:currentColor;stroke-width:1.4}
 svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
 @media(max-width:720px){.front,.two{grid-template-columns:minmax(0,1fr)}.mast .wrap{grid-template-columns:minmax(0,1fr)}.mast .meta{text-align:left}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:5px 6px 5px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--mute)}.stack td.n{text-align:left}}
-@media print{nav.toc,.code button{display:none}header.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}figure,table,.art img{break-inside:avoid}h2{break-after:avoid}#pins,#func,#art,#impl{break-before:page}body{font-size:10.5pt}}
+@media print{nav.toc,.code button{display:none}header.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}figure,table,.art img{break-inside:avoid}h2{break-after:avoid}#pins,#func,#art,#impl{break-before:page}.fig-scroll{overflow:visible}.fig-scroll svg{min-width:0;width:100%}body{font-size:10.5pt}}
 @page{size:A4;margin:14mm 14mm 16mm}
 </style>
 </head>
@@ -74,7 +74,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
 <header class="mast">
   <div class="wrap">
     <h1 class="pn">tt_um_dice</h1>
-    <div class="meta"><b>PRELIMINARY</b><br>Rev 0.1, December 2026<br>Author: xieliwei</div>
+    <div class="meta"><b>PRELIMINARY</b><br>Rev 0.2, December 2026<br>Author: xieliwei</div>
     <p class="sub">1×1 electronic die. Hold the button to roll, release to freeze a face on the 7-segment display.</p>
   </div>
 </header>
@@ -95,8 +95,8 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
         <li>Face chosen by a 16-bit xorshift with rejection of codes 0 and 7</li>
         <li>Entropy is toy-grade: button timing, a synchroniser disagreement bit, and the xorshift. Not for crypto</li>
         <li>Asynchronous active-low reset. Every register comes up at a defined value</li>
-        <li>Decorative five-pip face in Metal4. The macro has no pins and does not change the 7-segment logic</li>
-        <li>GF180MCU (<code>gf180mcuD</code>). Documented clock 10 MHz. Place-and-route constraint 20 ns</li>
+        <li>Two isometric dice drawn in Metal4. The macros have no pins. The 7-segment logic does not use them</li>
+        <li>GF180MCU (<code>gf180mcuD</code>). Clock 10 MHz, place-and-route constraint 100 ns</li>
       </ul>
     </div>
     <div>
@@ -109,8 +109,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
           <tr><td data-l="Parameter">Process</td><td data-l="Value">GF180MCU (<code>gf180mcuD</code>), cells <code>gf180mcu_fd_sc_mcu7t5v0</code></td></tr>
           <tr><td data-l="Parameter">Top module</td><td data-l="Value"><code>tt_um_dice</code></td></tr>
           <tr><td data-l="Parameter">Footprint</td><td data-l="Value">Tiny Tapeout 1 × 1, 346.64 × 160.72 µm</td></tr>
-          <tr><td data-l="Parameter">Documented clock</td><td data-l="Value">10 MHz (<code>info.yaml</code> <code>clock_hz</code>)</td></tr>
-          <tr><td data-l="Parameter">STA constraint</td><td data-l="Value">20 ns, 50 MHz (<code>src/config.json</code> <code>CLOCK_PERIOD</code>)</td></tr>
+          <tr><td data-l="Parameter">Clock</td><td data-l="Value">10 MHz. <code>info.yaml</code> <code>clock_hz</code> and <code>src/config.json</code> <code>CLOCK_PERIOD</code> 100 ns</td></tr>
           <tr><td data-l="Parameter">Button</td><td data-l="Value"><code>ui[0]</code>, active low</td></tr>
           <tr><td data-l="Parameter">Display</td><td data-l="Value"><code>uo[0]</code>–<code>uo[6]</code> segments A–G, <code>uo[7]</code> decimal point</td></tr>
         </tbody>
@@ -123,13 +122,16 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <svg viewBox="0 0 920 300" role="img" aria-label="Block diagram. The button synchroniser and edge detector feed the roll state machine. An interval counter and the synchroniser XOR mix into a 16-bit xorshift. Rejection sampling writes the frozen face. An animation divider and the frozen face share a mux into the 7-segment encoder.">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
       <g class="w" marker-end="url(#ar)">
-        <path d="M18 58H68"/><path d="M208 58H248"/><path d="M398 58H438"/><path d="M588 58H628"/><path d="M778 58H818"/><path d="M868 58H900"/>
-        <path d="M138 82V118H318V138"/><path d="M513 168V198H698V178"/>
-        <path d="M138 248H318"/><path d="M468 248H628"/>
-        <path d="M698 198V82"/>
+        <path d="M18 58H68"/><path d="M208 58H248"/><path d="M398 58H438"/><path d="M588 58H628"/>
+        <path d="M210 164H250"/>
+        <path d="M138 82V118H318V138"/>
+        <path d="M515 188V208H730V82"/>
+        <path d="M140 224V196H680V82"/>
+        <path d="M630 82H600V220H325V224"/>
+        <path d="M400 248H845V82"/>
       </g>
       <text class="l" x="4" y="50">ui[0]</text>
-      <text class="l" x="904" y="62">uo[7:0]</text>
+      <text class="l" x="845" y="28" text-anchor="middle">uo[7:0]</text>
       <text class="l" x="328" y="112">edges</text>
       <text class="l" x="600" y="214">result</text>
       <g>
@@ -143,11 +145,10 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
         <rect class="box" x="440" y="140" width="150" height="48"/><text class="t" x="515" y="160" text-anchor="middle">Reject 0 and 7</text><text class="d" x="515" y="176" text-anchor="middle">keep low bits 1–6</text>
         <rect class="box" x="70" y="224" width="140" height="48"/><text class="t" x="140" y="244" text-anchor="middle">Anim divider</text><text class="d" x="140" y="260" text-anchor="middle">65536 clocks</text>
         <rect class="box" x="250" y="224" width="150" height="48"/><text class="t" x="325" y="244" text-anchor="middle">7-seg map</text><text class="d" x="325" y="260" text-anchor="middle">A–G and DP</text>
-        <rect class="box" x="630" y="224" width="150" height="48"/><text class="t" x="705" y="244" text-anchor="middle">die_face</text><text class="d" x="705" y="260" text-anchor="middle">Metal4, no pins</text>
       </g>
     </svg>
     </div>
-    <figcaption><b>Figure 1.</b> Functional block diagram. <code>die_face</code> is placed artwork. It is not on the roll path. <code>clk</code> clocks every register. <code>rst_n</code> is an asynchronous clear.</figcaption>
+    <figcaption><b>Figure 1.</b> Functional block diagram. The animation face and the stored face both enter the mux. The mux output is encoded to segments on the way to <code>uo[7:0]</code>. The Metal4 dice are not drawn here; they have no wires (Section 4). <code>clk</code> clocks every register. <code>rst_n</code> is an asynchronous clear.</figcaption>
   </figure>
 </section>
 
@@ -188,7 +189,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <caption><b>Table 2.</b> Pin functions</caption>
     <thead><tr><th>Pin</th><th>Name</th><th>Type</th><th>Description</th></tr></thead>
     <tbody>
-      <tr><td>clk</td><td>CLK</td><td>Input</td><td>System clock. 10 MHz is the documented demoboard rate. The design is synchronous and does not hard-code that period.</td></tr>
+      <tr><td>clk</td><td>CLK</td><td>Input</td><td>System clock. 10 MHz (100 ns). The RTL counts clocks and does not contain the period as a number.</td></tr>
       <tr><td>rst_n</td><td>RST_N</td><td>Input</td><td>Reset, active low, asynchronous. Clears every register in the module. See Table 7.</td></tr>
       <tr><td>ena</td><td>ENA</td><td>Input</td><td>Design select from the Tiny Tapeout mux. Not used. Tied into an unused net.</td></tr>
       <tr><td>ui[0]</td><td>BTN_n</td><td>Input</td><td>Roll button, active low. 0 is pressed, 1 is released. On a demoboard DIP switch, ON is released and OFF is pressed.</td></tr>
@@ -209,31 +210,27 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
 
 <section id="specs">
   <h2><span>2</span>Specifications</h2>
-  <p>Two clocks show up in the project files, and they are not the same number.</p>
+  <p>The documented clock and the place-and-route constraint are both 10 MHz (100 ns). An earlier placement, commit <code>800e360</code>, was timed at 20 ns and missed the slow corner: setup WNS −1.29 ns on <code>max_ss_125C_3v00</code>. This revision is constrained to 100 ns. @@STA_NOTE@@</p>
   <div class="scroll">
   <table class="stack">
-    <caption><b>Table 3.</b> Clock figures that are actually written down</caption>
+    <caption><b>Table 3.</b> Clock</caption>
     <thead><tr><th>Item</th><th class="n">Value</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td data-l="Item">Documented clock</td><td data-l="Value" class="n">10 MHz</td><td data-l="Source"><code>info.yaml</code> <code>clock_hz: 10000000</code>. Called a demoboard-friendly rate. The RTL does not contain this number.</td></tr>
-      <tr><td data-l="Item">Cocotb period</td><td data-l="Value" class="n">100 ns</td><td data-l="Source"><code>test/test.py</code>. That is 10 MHz, same as the documented rate.</td></tr>
-      <tr><td data-l="Item">Place-and-route constraint</td><td data-l="Value" class="n">20 ns</td><td data-l="Source"><code>src/config.json</code> <code>CLOCK_PERIOD</code>. 20 ns is 50 MHz. This is the period the GDS run was timed at.</td></tr>
-      <tr><td data-l="Item">Worst slow-corner path</td><td data-l="Value" class="n">@@PATH_NS@@ ns</td><td data-l="Source">Actions run 48614244572, commit <code>800e360</code>, corner <code>max_ss_125C_3v00</code>. Equivalent clock @@FMAX@@ MHz. See Table 4.</td></tr>
+      <tr><td data-l="Item">Clock</td><td data-l="Value" class="n">10 MHz (100 ns)</td><td data-l="Source"><code>info.yaml</code> <code>clock_hz</code> and <code>src/config.json</code> <code>CLOCK_PERIOD</code></td></tr>
+      <tr><td data-l="Item">Cocotb period</td><td data-l="Value" class="n">100 ns</td><td data-l="Source"><code>test/test.py</code></td></tr>
+      <tr><td data-l="Item">Worst slow-corner setup</td><td data-l="Value" class="n">@@PATH_NS@@</td><td data-l="Source">@@STA_SRC@@</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Setup at the 20 ns constraint is met at the typical and fast corners and missed at all three slow corners. Hold is met at all nine corners. Worst hold slack is +0.35 ns on <code>min_ff_n40C_3v60</code>. A 10 MHz clock is a 100 ns period, which is longer than the @@PATH_NS@@ ns path in that run. STA was not repeated at 10 MHz. The 20 ns number is the constraint the tools were given. It is not a slow-corner timing closure, and it is not the clock <code>info.yaml</code> tells a demoboard user to apply.</p>
   <div class="scroll">
   <table>
-    <caption><b>Table 4.</b> Post-route slack at 20.0 ns, commit <code>800e360</code>, Actions run 48614244572. f<sub>max</sub> = 1 / (20 ns − WNS). The result column is setup.</caption>
+    <caption><b>Table 4.</b> Post-route slack at 100 ns. f<sub>max</sub> = 1 / (100 ns − setup WNS). The result column is setup.</caption>
     <thead><tr><th>Corner</th><th class="n">Setup WNS, ns</th><th class="n">Setup TNS, ns</th><th class="n">f<sub>max</sub>, MHz</th><th class="n">Setup viol.</th><th class="n">Hold WNS, ns</th><th>Setup</th></tr></thead>
     <tbody>
 @@STA@@
     </tbody>
   </table>
   </div>
-  <p>The same metrics file reports max-fanout violations of 0 at every corner. Max-capacitance count is 1 at <code>nom_tt</code>, <code>nom_ss</code>, <code>nom_ff</code>, <code>min_ff</code>, <code>max_tt</code> and <code>max_ss</code>, and 0 at <code>min_tt</code> and <code>min_ss</code>. Max-slew count is 17 at <code>max_ss</code>, 6 at <code>nom_ss</code> and <code>min_ss</code>, and 0 at the other six corners. The file does not name the nets.</p>
-  <p>STA corner names in that run are <code>tt_025C_3v30</code>, <code>ss_125C_3v00</code> and <code>ff_n40C_3v60</code>, each with nom / min / max RC. Those are the voltages and temperatures the run checked: 3.00 V, 3.30 V, 3.60 V and −40 °C, 25 °C, 125 °C.</p>
   <div class="scroll">
   <table>
     <caption><b>Table 5.</b> Animation rate. The divider counts clocks, so the visible rate tracks whatever clock is applied.</caption>
@@ -243,12 +240,11 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
       <tr><td>Clocks on one animation face</td><td class="n">65536</td></tr>
       <tr><td>Step at the documented 10 MHz</td><td class="n">@@ANIM_MS@@ ms, @@ANIM_HZ@@ Hz</td></tr>
       <tr><td>One pass of faces 1 through 6, at 10 MHz</td><td class="n">@@CYCLE_MS@@ ms</td></tr>
-      <tr><td>Same divider if the clock were 20 ns</td><td class="n">@@FAST_MS@@ ms, @@FAST_HZ@@ Hz</td></tr>
       <tr><td><code>ANIM_DIV</code> under <code>`ifdef SIM</code></td><td class="n">4 (a face changes every 5 clocks)</td></tr>
     </tbody>
   </table>
   </div>
-  <p>The 20 ns row is arithmetic on the divider. It is not a claim that the slow corner meets 50 MHz. Cocotb compiles with <code>SIM</code> defined, so the tests step the animation every 5 clocks and do not wait out the 65536-clock divider.</p>
+  <p>Cocotb compiles with <code>SIM</code> defined, so the tests step the animation every 5 clocks and do not wait out the 65536-clock divider.</p>
 </section>
 
 <section id="func">
@@ -349,34 +345,16 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
 
 <section id="art">
   <h2><span>4</span>Artwork</h2>
-  <p>A five-pip die face is drawn in Metal4 only, GDS layer 46 datatype 0, which is the logo layer used for this PDK. The cell is <code>die_face</code>, instance <code>die_art</code>, LEF class COVER, no signal pins and no power pins. <code>src/config.json</code> places it at (26.765, 66.360) µm, orientation N. The 7-segment logic does not connect to it.</p>
-  <p>The macro is 28.000 × 28.000 µm. It sits in the open gap between the VGND strap at x = 22.18–23.78 µm and the VPWR strap at x = 57.75–59.35 µm. The macro edges are 2.985 µm from both of those straps. Drawn metal is inset 1.0 µm from the macro boundary. The frame stroke is 2.0 µm. Each pip is 4.5 µm square. Local pip origins inside the macro are (5.2, 5.2), (18.3, 5.2), (11.75, 11.75), (5.2, 18.3) and (18.3, 18.3). The generator keeps every rectangle on a 0.005 µm grid and above 0.46 µm width, 0.60 µm spacing and 0.5625 µm² area, and it refuses a rectangle that is wider than 10 µm on both axes.</p>
-  <div class="two">
-    <figure class="art face">
-      <img src="data:image/png;base64,@@FACE@@" alt="Square gold frame on black with five gold pips, the Metal4 die face.">
-      <figcaption><b>Figure 4.</b> The macro artwork, from <code>docs/die_face.png</code>. Drawing of the rectangles, not a micrograph.</figcaption>
-    </figure>
-    <div>
-      <table>
-        <caption><b>Table 10.</b> Placed artwork</caption>
-        <tbody>
-          <tr><td>Cell / instance</td><td><code>die_face</code> / <code>die_art</code></td></tr>
-          <tr><td>Size</td><td>28.000 × 28.000 µm</td></tr>
-          <tr><td>Origin</td><td>(26.765, 66.360) µm, N</td></tr>
-          <tr><td>Layer</td><td>Metal4, GDS 46/0</td></tr>
-          <tr><td>Drawn features</td><td>4 frame bars, 5 pips</td></tr>
-          <tr><td>Tile</td><td>346.64 × 160.72 µm</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  <p>The picture is Metal4 artwork. The dice FSM is too small to form that drawing out of standard cells.</p>
+  <p>The drawing is two isometric dice, taken from <code>docs/dice_two_on_tile.png</code> and written by <code>macros/gen_dice_art.py</code> onto GDS layer 46 datatype 0. There are ten COVER macros, <code>dice_c0</code> through <code>dice_c9</code>, instances <code>art_c0</code> through <code>art_c9</code>. Each one sits in an open gap between the vertical power straps, with its edge 0.15 µm clear of the strap metal and the drawn metal 1.05 µm clear. LEF class is COVER, so the straps are not cut. No signal pins and no power pins. The 7-segment logic does not connect to them.</p>
+  <p>The macros cover y = 5.0 to 155.2 µm, which is the core height aside from a strip along the top pins. <code>dice_c0</code> is the left margin, origin (4.00, 5.00) µm, 14.73 × 150.20 µm. <code>dice_c1</code> through <code>dice_c8</code> are the eight wide gaps, each 33.67 × 150.20 µm, origins x = 23.93, 62.80, 101.67, 140.54, 179.41, 218.28, 257.15 and 296.02 µm. <code>dice_c9</code> is the right margin, origin (334.89, 5.00) µm, 7.71 × 150.20 µm. Strokes are about 2 µm. The generator keeps the result on a 0.005 µm grid, at least 0.50 µm wide, and at least 0.60 µm from other drawn metal.</p>
   <figure class="art">
-    <img src="data:image/png;base64,@@TILE@@" alt="Wide tile drawing with vertical red and green power straps and a small gold die face between the first green strap and the next red strap.">
-    <figcaption><b>Figure 5.</b> Same face on the 1×1 tile, from <code>docs/die_on_tile.png</code>. Red straps are VPWR, green straps are VGND, gold is the Metal4 art. Placement drawing from <code>macros/gen_die_face.py</code>.</figcaption>
+    <img src="data:image/png;base64,@@TILE@@" alt="Wide tile with two isometric dice in gold, broken where red and green power straps cross the drawing.">
+    <figcaption><b>Figure 4.</b> Metal4 macros on the 1×1 tile, from <code>docs/dice_metal_preview.png</code>. Red is VPWR, green is VGND, gold is the artwork. This is the generator preview, not a micrograph. @@HARD_CAP@@</figcaption>
   </figure>
-  <figure class="art iso">
-    <img src="data:image/png;base64,@@ISO@@" alt="Isometric rendering of a square gold frame with five gold pips on a dark field.">
-    <figcaption><b>Figure 6.</b> Isometric view of that face, from <code>docs/dice_iso.png</code>. A rendering of the same five pips and frame, not a photograph of silicon.</figcaption>
+  <figure class="art">
+    <img src="data:image/png;base64,@@SRC@@" alt="The approved two-die line drawing on the same tile, with the power straps drawn over it.">
+    <figcaption><b>Figure 5.</b> Source drawing <code>docs/dice_two_on_tile.png</code>. The macros follow this picture and stop at the straps.</figcaption>
   </figure>
 </section>
 
@@ -401,29 +379,7 @@ make -B SIM=icarus</pre></div>
 
 <section id="impl">
   <h2><span>6</span>Implementation</h2>
-  <p>Numbers in this section are from the GDS artifact of commit <code>800e360</code> (Actions run 48614244572), timed at <code>CLOCK_PERIOD</code> 20. Yosys cell area is pre-route. Slack is in Table 4.</p>
-  <div class="scroll">
-  <table>
-    <caption><b>Table 11.</b> Implementation summary, run 48614244572</caption>
-    <thead><tr><th>Item</th><th class="n">Value</th></tr></thead>
-    <tbody>
-      <tr><td>Standard-cell library</td><td class="n"><code>gf180mcu_fd_sc_mcu7t5v0</code></td></tr>
-      <tr><td>Top module</td><td class="n"><code>tt_um_dice</code></td></tr>
-      <tr><td>Die</td><td class="n">346.64 × 160.72 µm, 55,712 µm²</td></tr>
-      <tr><td>Core bbox</td><td class="n">(3.36, 3.92) to (343.28, 156.80) µm</td></tr>
-      <tr><td>Core area</td><td class="n">51,967 µm²</td></tr>
-      <tr><td>Yosys cells, including the art blackbox</td><td class="n">307</td></tr>
-      <tr><td>Yosys cell area</td><td class="n">9,011 µm²</td></tr>
-      <tr><td>Sequential cells placed</td><td class="n">57</td></tr>
-      <tr><td>Cover macro</td><td class="n">1 (<code>die_face</code>)</td></tr>
-      <tr><td>Fill cells</td><td class="n">998</td></tr>
-      <tr><td>Placement density target</td><td class="n">60% (<code>PL_TARGET_DENSITY_PCT</code>)</td></tr>
-      <tr><td>Timing constraint</td><td class="n">20 ns</td></tr>
-      <tr><td>OpenROAD <code>power__total</code></td><td class="n">2.05 mW</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p>The power row is the single <code>power__total</code> in that metrics file: internal 1.655 mW, switching 0.395 mW, leakage 74.2 nW. The row has no corner name. Flip-flops in the Yosys stat are 45 <code>dffrnq</code> and 12 <code>dffsnq</code>, which matches the 57 sequential cells. The RTL describes 61 register bits; the mapper did not keep all of them as flip-flops. This sheet does not guess which bits were removed.</p>
+  <p>The die is 346.64 × 160.72 µm. The standard-cell library is <code>gf180mcu_fd_sc_mcu7t5v0</code>. The picture is ten Metal4 COVER macros; the roll logic is the FSM in <code>src/project.v</code>. Timing constraint is 100 ns. Slack is Table 4. @@IMPL@@</p>
 </section>
 
 <section id="rev">
@@ -431,12 +387,13 @@ make -B SIM=icarus</pre></div>
   <table>
     <thead><tr><th>Revision</th><th>Date</th><th>Changes</th></tr></thead>
     <tbody>
-      <tr><td>0.1</td><td>December 2026</td><td>First datasheet. RTL behaviour, pinout, 10 MHz documented clock against the 20 ns constraint, and slack from GDS run 48614244572 (commit <code>800e360</code>).</td></tr>
+      <tr><td>0.2</td><td>December 2026</td><td>Two-die Metal4 artwork across the strap gaps. Clock constraint set to 100 ns (10 MHz), the same clock as <code>info.yaml</code>.</td></tr>
+      <tr><td>0.1</td><td>December 2026</td><td>First datasheet. RTL behaviour and pinout. Clock text still described a 20 ns constraint.</td></tr>
     </tbody>
   </table>
 </section>
 </main>
-<footer><div class="wrap">tt_um_dice preliminary datasheet, Rev 0.1. Behaviour is from <code>src/project.v</code>. The slack table is from one GDS run and can move if the design is placed again.</div></footer>
+<footer><div class="wrap">tt_um_dice datasheet, Rev 0.2. Behaviour is from <code>src/project.v</code>. Slack in Table 4 is from the GDS run named in that table.</div></footer>
 <script>
 {
   for (const b of document.querySelectorAll('[data-copy]')) {

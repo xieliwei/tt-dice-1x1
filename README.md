@@ -1,51 +1,45 @@
-# tt-dice-1x1
+[![gds](https://github.com/xieliwei/tt-dice-1x1/actions/workflows/gds.yaml/badge.svg)](https://github.com/xieliwei/tt-dice-1x1/actions/workflows/gds.yaml)
+[![docs](https://github.com/xieliwei/tt-dice-1x1/actions/workflows/docs.yaml/badge.svg)](https://github.com/xieliwei/tt-dice-1x1/actions/workflows/docs.yaml)
+[![test](https://github.com/xieliwei/tt-dice-1x1/actions/workflows/test.yaml/badge.svg)](https://github.com/xieliwei/tt-dice-1x1/actions/workflows/test.yaml)
 
-Tiny Tapeout GF180 **1x1** electronic die: demoboard button + 7-segment display.
+# Electronic Die
 
-Top module: `tt_um_dice`
+Tiny Tapeout GF180MCU (`gf180mcuD`) 1×1 tile, 346.64 × 160.72 µm. Top module `tt_um_dice`.
 
-## What it does
+Hold `ui[0]` low to roll. Release it and the 7-segment display stops on a face in 1–6. `uo[7]` is the decimal point and is high while rolling. After `rst_n` the display is blank. While idle the last face stays.
 
-Press `ui[0]` (active low) to roll; release to freeze a face **1–6** on the 7-seg. Idle shows the last roll (blank right after reset). Decimal point is on while rolling.
+The clock in `info.yaml` and in `src/config.json` is 10 MHz (`CLOCK_PERIOD` 100 ns). A 20 ns constraint missed the slow corner on an earlier placement, so this revision is timed at 100 ns.
 
-Entropy is **toy-grade** (button timing + sync-chain metastability bit + xorshift, fair 1–6 via rejection sampling). Not for crypto.
+The face comes from a 16-bit xorshift, seed `16'hA5A5`, mixed with the button interval and one bit from the button synchroniser, then rejection-sampled onto 1–6. That is toy entropy, not a cryptographic source.
 
-## Repo layout
+The two dice on the tile are Metal4 artwork (`macros/gen_dice_art.py`, from `docs/dice_two_on_tile.png`). The FSM is too small to form that picture out of standard cells. The macros sit in the gaps between the power straps and have no pins.
 
-| Path | Role |
-|------|------|
-| `src/project.v` | RTL (`tt_um_dice`) plus the empty `die_face` art blackbox |
-| `src/config.json` | LibreLane config, including the art macro placement |
-| `macros/` | Metal4 die-face GDS/LEF and `gen_die_face.py` |
-| `info.yaml` | TT project metadata / pinout |
-| `docs/info.md` | Datasheet stub |
-| `test/` | cocotb RTL tests |
+- [Project page](docs/info.md)
+- [Datasheet](docs/datasheet/datasheet.html) (source `docs/datasheet/datasheet_src.html`)
 
-Based on [TinyTapeout/ttgf-verilog-template](https://github.com/TinyTapeout/ttgf-verilog-template).
+Build the HTML, and a PDF if Chrome or Edge is on the machine:
 
-## Pin map (demoboard)
+```sh
+python docs/datasheet/build.py
+python docs/datasheet/build.py --pdf
+```
+
+## Pins
 
 | Pin | Function |
 |-----|----------|
-| `clk` / `rst_n` | TT wrapper |
-| `ui[0]` | `BTN_n` roll (0 = pressed) |
-| `uo[0]` | SEG_A |
-| `uo[1]` | SEG_B |
-| `uo[2]` | SEG_C |
-| `uo[3]` | SEG_D |
-| `uo[4]` | SEG_E |
-| `uo[5]` | SEG_F |
-| `uo[6]` | SEG_G |
-| `uo[7]` | SEG_DP |
-| `uio[*]` | unused (oe=0) |
+| `clk` | clock, 10 MHz |
+| `rst_n` | reset, active low, asynchronous |
+| `ui[0]` | `BTN_n`, 0 = pressed |
+| `uo[0]`–`uo[6]` | segments A–G, active high |
+| `uo[7]` | decimal point, active high, on while rolling |
+| `uio[7:0]` | unused (`uio_oe` = 0) |
 
-Segment mapping matches the Tiny Tapeout demoboard (active-high, common cathode).
+Segment order matches the Tiny Tapeout demoboard (common cathode). On a DIP switch, ON is released (1) and OFF is pressed (0).
 
-`clock_hz` in `info.yaml` is **10_000_000** (demoboard-friendly documentation). Hardening timing still follows `src/config.json` (`CLOCK_PERIOD` 20 ns).
+## Simulation
 
-## Run tests
-
-Needs Icarus Verilog + cocotb (WSL/Linux is fine):
+Icarus Verilog and cocotb:
 
 ```sh
 cd test
@@ -53,16 +47,8 @@ pip install -r requirements.txt
 make -B SIM=icarus
 ```
 
-Coverage: defined outputs after reset, roll range 1–6, idle holds last face, reset during roll returns to blank.
-
-## Status
-
-**Implemented:** RTL, pinout, reset behaviour, roll FSM, cocotb tests, README/datasheet stub, Metal4 five-pip die-face macro.
-
-**TODO:**
-
-- Optional: debounce length tweak after demoboard bring-up.
+The bench checks a blank display after reset, twelve rolls staying in 1–6, the idle face holding for 50 clocks, and a reset during a roll returning to blank.
 
 ## License
 
-Apache-2.0 (see `LICENSE`).
+Apache-2.0. See `LICENSE`.

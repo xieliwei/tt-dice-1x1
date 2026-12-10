@@ -1,0 +1,31 @@
+# Metal4 obstruction only. No signal or power pins.
+VERSION 5.8 ;
+NAMESCASESENSITIVE ON ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+UNITS
+   DATABASE MICRONS 1000 ;
+END UNITS
+
+MACRO dice_c9
+   CLASS COVER ;
+   FOREIGN dice_c9 0 0 ;
+   SIZE 7.710 BY 150.200 ;
+   SYMMETRY X Y ;
+   OBS
+      LAYER Metal4 ;
+         RECT 1.200 33.000 4.400 33.400 ;
+         RECT 1.200 116.200 4.400 116.600 ;
+         RECT 1.200 33.400 5.200 33.800 ;
+         RECT 1.200 115.800 5.200 116.200 ;
+         RECT 1.200 33.800 5.600 35.400 ;
+         RECT 1.200 113.000 5.600 115.800 ;
+         RECT 1.600 32.600 3.200 33.000 ;
+         RECT 1.600 116.600 3.200 117.000 ;
+         RECT 1.600 35.400 5.600 35.800 ;
+         RECT 1.600 112.600 5.600 113.000 ;
+         RECT 2.000 112.200 5.600 112.600 ;
+         RECT 2.400 35.800 5.600 112.200 ;
+   END
+END dice_c9
+

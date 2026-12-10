@@ -29,8 +29,8 @@ VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilo
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
-# Pinless art blackbox. The gate-level netlist instantiates it with no body.
-VERILOG_SOURCES += $(PWD)/../macros/die_face.v
+# Pinless art blackboxes. The gate-level netlist instantiates them with no body.
+VERILOG_SOURCES += $(PWD)/../macros/dice_art.v
 
 endif
 

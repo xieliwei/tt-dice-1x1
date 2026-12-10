@@ -3,15 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Tiny Tapeout 1x1 electronic die: demoboard button + 7-seg.
- * Entropy is toy-grade (button timing + optional metastability bit), not crypto.
+ * Entropy is toy-grade: button interval, sync-chain disagreement bit, xorshift. Not crypto.
  */
 
 `default_nettype none
 
-// Decorative Metal4 die face. Geometry is macros/die_face.gds; no ports.
-(* blackbox *) (* keep *)
-module die_face ();
-endmodule
+// Metal4 dice artwork. Geometry is macros/dice_c*.gds. No ports.
+// macros/dice_art.v is the same stub, for gate-level sim.
+(* blackbox *) (* keep *) module dice_c0 (); endmodule
+(* blackbox *) (* keep *) module dice_c1 (); endmodule
+(* blackbox *) (* keep *) module dice_c2 (); endmodule
+(* blackbox *) (* keep *) module dice_c3 (); endmodule
+(* blackbox *) (* keep *) module dice_c4 (); endmodule
+(* blackbox *) (* keep *) module dice_c5 (); endmodule
+(* blackbox *) (* keep *) module dice_c6 (); endmodule
+(* blackbox *) (* keep *) module dice_c7 (); endmodule
+(* blackbox *) (* keep *) module dice_c8 (); endmodule
+(* blackbox *) (* keep *) module dice_c9 (); endmodule
 
 module tt_um_dice (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -179,9 +187,17 @@ module tt_um_dice (
 
   assign uo_out = {rolling_dp, seg};
 
-  // Placed by src/config.json MACROS. No pins, so it does not change the die.
-  (* keep *)
-  die_face die_art ();
+  // Placed by src/config.json. No pins. The picture is the metal, not the cells.
+  (* keep *) dice_c0 art_c0 ();
+  (* keep *) dice_c1 art_c1 ();
+  (* keep *) dice_c2 art_c2 ();
+  (* keep *) dice_c3 art_c3 ();
+  (* keep *) dice_c4 art_c4 ();
+  (* keep *) dice_c5 art_c5 ();
+  (* keep *) dice_c6 art_c6 ();
+  (* keep *) dice_c7 art_c7 ();
+  (* keep *) dice_c8 art_c8 ();
+  (* keep *) dice_c9 art_c9 ();
 
   wire _unused = &{ena, uio_in, ui_in[7:1], 1'b0};
 

@@ -15,9 +15,9 @@
   "//": "Users have reported that values up to 80 worked well for them.",
   "PL_TARGET_DENSITY_PCT": 60,
 
-  "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 20,
+  "//": "CLOCK_PERIOD - nanoseconds. 100 ns is 10 MHz, the same clock as info.yaml.",
+  "//": "A 20 ns constraint missed the slow corner on the previous placement (setup WNS -1.29 ns, max_ss_125C_3v00).",
+  "CLOCK_PERIOD": 100,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
@@ -32,22 +32,27 @@
   "CLOCK_PORT": "clk",
 
   "//": "Silicon art (https://tinytapeout.com/guides/creating-silicon-art/).",
-  "//": "Metal4 five-pip face in the gap between VGND 22.18-23.78 and VPWR 57.75-59.35.",
-  "//": "The LEF class is COVER, so the macro does not cut rows or the shuttle power straps.",
-  "//": "Pitch and offset stay at the template defaults.",
+  "//": "Two isometric dice in Metal4, one COVER macro per gap between the power straps.",
+  "//": "CLASS COVER keeps the shuttle straps full height. Pitch and offset stay at the template defaults.",
+  "//": "CLOCK_PERIOD is 100 ns (10 MHz), the same clock as info.yaml. A 20 ns constraint missed the slow corner.",
   "MACROS": {
-    "die_face": {
-      "instances": {
-        "die_art": {
-          "location": [26.765, 66.360],
-          "orientation": "N"
-        }
-      },
-      "gds": ["dir::../macros/die_face.gds"],
-      "lef": ["dir::../macros/die_face.lef"]
-    }
+    "dice_c0": {"instances": {"art_c0": {"location": [4.0, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c0.gds"], "lef": ["dir::../macros/dice_c0.lef"]},
+    "dice_c1": {"instances": {"art_c1": {"location": [23.93, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c1.gds"], "lef": ["dir::../macros/dice_c1.lef"]},
+    "dice_c2": {"instances": {"art_c2": {"location": [62.8, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c2.gds"], "lef": ["dir::../macros/dice_c2.lef"]},
+    "dice_c3": {"instances": {"art_c3": {"location": [101.67, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c3.gds"], "lef": ["dir::../macros/dice_c3.lef"]},
+    "dice_c4": {"instances": {"art_c4": {"location": [140.54, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c4.gds"], "lef": ["dir::../macros/dice_c4.lef"]},
+    "dice_c5": {"instances": {"art_c5": {"location": [179.41, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c5.gds"], "lef": ["dir::../macros/dice_c5.lef"]},
+    "dice_c6": {"instances": {"art_c6": {"location": [218.28, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c6.gds"], "lef": ["dir::../macros/dice_c6.lef"]},
+    "dice_c7": {"instances": {"art_c7": {"location": [257.15, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c7.gds"], "lef": ["dir::../macros/dice_c7.lef"]},
+    "dice_c8": {"instances": {"art_c8": {"location": [296.02, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c8.gds"], "lef": ["dir::../macros/dice_c8.lef"]},
+    "dice_c9": {"instances": {"art_c9": {"location": [334.89, 5.0], "orientation": "N"}}, "gds": ["dir::../macros/dice_c9.gds"], "lef": ["dir::../macros/dice_c9.lef"]}
   },
-  "IGNORE_DISCONNECTED_MODULES": ["die_face", "die_art"],
+  "IGNORE_DISCONNECTED_MODULES": [
+    "dice_c0", "art_c0", "dice_c1", "art_c1", "dice_c2", "art_c2",
+    "dice_c3", "art_c3", "dice_c4", "art_c4", "dice_c5", "art_c5",
+    "dice_c6", "art_c6", "dice_c7", "art_c7", "dice_c8", "art_c8",
+    "dice_c9", "art_c9"
+  ],
   "ERROR_ON_DISCONNECTED_PINS": false,
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",

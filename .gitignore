@@ -13,3 +13,5 @@ test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
 _ci_art/
+docs/datasheet/_preview/
+__pycache__/

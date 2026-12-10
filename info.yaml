@@ -3,10 +3,9 @@ project:
   title:        "Electronic Die"
   author:       "xieliwei"
   discord:      ""
-  description:  "1x1 demoboard die: button rolls, 7-seg shows 1-6 (toy entropy)"
+  description:  "1x1 die. Button rolls 1-6 on the 7-seg. Toy entropy. Two dice in Metal4."
   language:     "Verilog"
-  # Demoboard-friendly default; design is synchronous and works at other rates.
-  # LibreLane timing uses src/config.json CLOCK_PERIOD (20 ns / 50 MHz).
+  # 10 MHz. src/config.json CLOCK_PERIOD is 100 ns, the same clock.
   clock_hz:     10000000
 
   tiles: "1x1"
