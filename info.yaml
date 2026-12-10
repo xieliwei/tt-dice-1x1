@@ -1,29 +1,27 @@
 # Tiny Tapeout project information
 project:
-  title:        ""      # Project title
-  author:       ""      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  title:        "Electronic Die"
+  author:       "xieliwei"
+  discord:      ""
+  description:  "1x1 demoboard die: button rolls, 7-seg shows 1-6 (toy entropy)"
+  language:     "Verilog"
+  # Demoboard-friendly default; design is synchronous and works at other rates.
+  # LibreLane timing uses src/config.json CLOCK_PERIOD (20 ns / 50 MHz).
+  clock_hz:     10000000
 
-  # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+  tiles: "1x1"
 
-  # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
+  # Match tt_um_qr_spi style (short name). Shuttle uniqueness: github xieliwei.
+  top_module:  "tt_um_dice"
 
-  # List your project's source files here.
-  # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+# Demoboard: uo[0:6] = segments A-G, uo[7] = DP (active-high, common cathode).
+# ui[0] active-low roll button (pressed = 0). On DIP switches: ON=released, OFF=pressed.
 pinout:
   # Inputs
-  ui[0]: ""
+  ui[0]: "BTN_n (roll)"
   ui[1]: ""
   ui[2]: ""
   ui[3]: ""
@@ -33,14 +31,14 @@ pinout:
   ui[7]: ""
 
   # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "SEG_A"
+  uo[1]: "SEG_B"
+  uo[2]: "SEG_C"
+  uo[3]: "SEG_D"
+  uo[4]: "SEG_E"
+  uo[5]: "SEG_F"
+  uo[6]: "SEG_G"
+  uo[7]: "SEG_DP"
 
   # Bidirectional pins
   uio[0]: ""

@@ -1,42 +1,68 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# tt-dice-1x1
 
-# Tiny Tapeout Verilog Project Template
+Tiny Tapeout GF180 **1x1** electronic die: demoboard button + 7-segment display.
 
-- [Read the documentation for project](docs/info.md)
+Top module: `tt_um_dice`
 
-## What is Tiny Tapeout?
+## What it does
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+Press `ui[0]` (active low) to roll; release to freeze a face **1–6** on the 7-seg. Idle shows the last roll (blank right after reset). Decimal point is on while rolling.
 
-To learn more and get started, visit https://tinytapeout.com.
+Entropy is **toy-grade** (button timing + sync-chain metastability bit + xorshift, fair 1–6 via rejection sampling). Not for crypto.
 
-## Set up your Verilog project
+## Repo layout
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+| Path | Role |
+|------|------|
+| `src/project.v` | RTL (`tt_um_dice`) |
+| `info.yaml` | TT project metadata / pinout |
+| `docs/info.md` | Datasheet stub |
+| `test/` | cocotb RTL tests |
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+Based on [TinyTapeout/ttgf-verilog-template](https://github.com/TinyTapeout/ttgf-verilog-template).
 
-## Enable GitHub actions to build the results page
+## Pin map (demoboard)
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+| Pin | Function |
+|-----|----------|
+| `clk` / `rst_n` | TT wrapper |
+| `ui[0]` | `BTN_n` roll (0 = pressed) |
+| `uo[0]` | SEG_A |
+| `uo[1]` | SEG_B |
+| `uo[2]` | SEG_C |
+| `uo[3]` | SEG_D |
+| `uo[4]` | SEG_E |
+| `uo[5]` | SEG_F |
+| `uo[6]` | SEG_G |
+| `uo[7]` | SEG_DP |
+| `uio[*]` | unused (oe=0) |
 
-## Resources
+Segment mapping matches the Tiny Tapeout demoboard (active-high, common cathode).
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+`clock_hz` in `info.yaml` is **10_000_000** (demoboard-friendly documentation). Hardening timing still follows `src/config.json` (`CLOCK_PERIOD` 20 ns).
 
-## What next?
+## Run tests
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Needs Icarus Verilog + cocotb (WSL/Linux is fine):
+
+```sh
+cd test
+pip install -r requirements.txt
+make -B SIM=icarus
+```
+
+Coverage: defined outputs after reset, roll range 1–6, idle holds last face, reset during roll returns to blank.
+
+## Status
+
+**Implemented:** RTL, pinout, reset behaviour, roll FSM, cocotb tests, README/datasheet stub.
+
+**TODO:**
+
+- GDS die artwork (cube face + pips) — phase 2; digital path is intentionally unblocked first.
+- Confirm GitHub Actions Pages / CI on the published repo.
+- Optional: debounce length tweak after demoboard bring-up.
+
+## License
+
+Apache-2.0 (see `LICENSE`).
