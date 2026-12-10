@@ -22,9 +22,11 @@ The face is the low three bits of that word. Values 0 and 7 are rejected and the
 
 The two dice are Metal4 (GDS layer 46). The FSM is too small to form that picture out of standard cells, so the drawing is a set of pinless COVER macros, one in each gap between the power straps. `macros/gen_dice_art.py` builds them from `docs/dice_two_on_tile.png`. The straps are not part of the artwork and are not shorted to it.
 
-![Two dice in Metal4 between the power straps](dice_metal_preview.png)
+Metal4 from the hardened GDS (red VPWR, green VGND, gold artwork and signal metal):
 
-The same drawing before it is cut into strap gaps:
+![Two dice on the hardened tile](dice_hardened.png)
+
+The drawing the macros were traced from:
 
 ![Approved two-die drawing on the tile](dice_two_on_tile.png)
 

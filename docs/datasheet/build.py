@@ -46,6 +46,7 @@ STA_PATH = HERE / "sta.json"
 FIGS = [
     ("@@TILE@@", DOCS / "dice_metal_preview.png"),
     ("@@SRC@@", DOCS / "dice_two_on_tile.png"),
+    ("@@HARD@@", DOCS / "dice_hardened.png"),
 ]
 
 
@@ -188,12 +189,6 @@ def main():
         sta_src = "Filled from the GDS metrics for this revision."
         sta_note = "Table 4 is empty until <code>docs/datasheet/sta.json</code> is written from that run."
         impl = ""
-    hard = DOCS / "dice_hardened.png"
-    if hard.is_file():
-        hard_cap = ' Render of the hardened GDS: <code>docs/dice_hardened.png</code>.'
-    else:
-        hard_cap = ""
-
     html = (HERE / "datasheet_src.html").read_text(encoding="utf-8")
     repl = {
         "@@STA@@": sta_rows(rows),
@@ -203,7 +198,6 @@ def main():
         "@@ANIM_MS@@": f"{step_ms:.4f}",
         "@@ANIM_HZ@@": f"{step_hz:.2f}",
         "@@CYCLE_MS@@": f"{cycle_ms:.4f}",
-        "@@HARD_CAP@@": hard_cap,
         "@@IMPL@@": impl,
         **blobs,
     }

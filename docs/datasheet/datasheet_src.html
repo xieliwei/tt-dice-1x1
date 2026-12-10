@@ -218,7 +218,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <tbody>
       <tr><td data-l="Item">Clock</td><td data-l="Value" class="n">10 MHz (100 ns)</td><td data-l="Source"><code>info.yaml</code> <code>clock_hz</code> and <code>src/config.json</code> <code>CLOCK_PERIOD</code></td></tr>
       <tr><td data-l="Item">Cocotb period</td><td data-l="Value" class="n">100 ns</td><td data-l="Source"><code>test/test.py</code></td></tr>
-      <tr><td data-l="Item">Worst slow-corner setup</td><td data-l="Value" class="n">@@PATH_NS@@</td><td data-l="Source">@@STA_SRC@@</td></tr>
+      <tr><td data-l="Item">Worst slow-corner path</td><td data-l="Value" class="n">@@PATH_NS@@</td><td data-l="Source">@@STA_SRC@@</td></tr>
     </tbody>
   </table>
   </div>
@@ -350,11 +350,15 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
   <p>The macros cover y = 5.0 to 155.2 µm, which is the core height aside from a strip along the top pins. <code>dice_c0</code> is the left margin, origin (4.00, 5.00) µm, 14.73 × 150.20 µm. <code>dice_c1</code> through <code>dice_c8</code> are the eight wide gaps, each 33.67 × 150.20 µm, origins x = 23.93, 62.80, 101.67, 140.54, 179.41, 218.28, 257.15 and 296.02 µm. <code>dice_c9</code> is the right margin, origin (334.89, 5.00) µm, 7.71 × 150.20 µm. Drawn metal is axis-aligned 0.80 µm rectangles on a 0.005 µm grid. Strokes are about 2 µm. Edges are horizontal or vertical, and separate pieces are at least 0.80 µm apart.</p>
   <figure class="art">
     <img src="data:image/png;base64,@@TILE@@" alt="Wide tile with two isometric dice in gold, broken where red and green power straps cross the drawing.">
-    <figcaption><b>Figure 4.</b> Metal4 macros on the 1×1 tile, from <code>docs/dice_metal_preview.png</code>. Red is VPWR, green is VGND, gold is the artwork. This is the generator preview, not a micrograph. @@HARD_CAP@@</figcaption>
+    <figcaption><b>Figure 4.</b> Generator preview, from <code>docs/dice_metal_preview.png</code>. Red is VPWR, green is VGND, gold is the artwork.</figcaption>
+  </figure>
+  <figure class="art">
+    <img src="data:image/png;base64,@@HARD@@" alt="Hardened tile, Metal4 only: two isometric dice in gold between red and green power straps, with a few thin signal traces.">
+    <figcaption><b>Figure 5.</b> Metal4 taken from the hardened GDS (<code>docs/dice_hardened.png</code>). Gold is artwork plus signal metal. The straps are the tall red and green lines.</figcaption>
   </figure>
   <figure class="art">
     <img src="data:image/png;base64,@@SRC@@" alt="The approved two-die line drawing on the same tile, with the power straps drawn over it.">
-    <figcaption><b>Figure 5.</b> Source drawing <code>docs/dice_two_on_tile.png</code>. The macros follow this picture and stop at the straps.</figcaption>
+    <figcaption><b>Figure 6.</b> Source drawing <code>docs/dice_two_on_tile.png</code>. The macros follow this picture and stop at the straps.</figcaption>
   </figure>
 </section>
 
