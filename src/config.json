@@ -33,10 +33,8 @@
 
   "//": "Silicon art (https://tinytapeout.com/guides/creating-silicon-art/).",
   "//": "Metal4 five-pip face in the gap between VGND 22.18-23.78 and VPWR 57.75-59.35.",
-  "//": "Pitch/offset stay at the shuttle defaults. The default 10 um macro halo would",
-  "//": "trim those straps, so the halo is 1.5 um (art still clears the straps by 2.985 um).",
-  "FP_PDN_HORIZONTAL_HALO": 1.5,
-  "FP_PDN_VERTICAL_HALO": 1.5,
+  "//": "The LEF class is COVER, so the macro does not cut rows or the shuttle power straps.",
+  "//": "Pitch and offset stay at the template defaults.",
   "MACROS": {
     "die_face": {
       "instances": {

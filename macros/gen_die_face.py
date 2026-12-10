@@ -56,7 +56,7 @@ VGND = [
 ]
 STRAP_Y = (3.620, 157.100)
 DIE = (346.64, 160.72)
-# PDN halo in src/config.json. Must be smaller than the strap clearance.
+# Keep the macro this far from any strap so a later halo cannot notch it.
 PDN_HALO = 1.5
 
 # Metal4 rules we stay above (thin Metal4 is 0.28/0.28/0.1444;
@@ -184,7 +184,7 @@ def write_lef(path: Path) -> None:
                 "END UNITS",
                 "",
                 f"MACRO {CELL}",
-                "   CLASS BLOCK ;",
+                "   CLASS COVER ;",
                 f"   FOREIGN {CELL} 0 0 ;",
                 f"   SIZE {MACRO:.3f} BY {MACRO:.3f} ;",
                 "   SYMMETRY X Y ;",

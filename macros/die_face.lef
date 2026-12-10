@@ -8,7 +8,7 @@ UNITS
 END UNITS
 
 MACRO die_face
-   CLASS BLOCK ;
+   CLASS COVER ;
    FOREIGN die_face 0 0 ;
    SIZE 28.000 BY 28.000 ;
    SYMMETRY X Y ;
