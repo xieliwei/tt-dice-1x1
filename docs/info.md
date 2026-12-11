@@ -16,7 +16,7 @@ The face is the low three bits of that word. Values 0 and 7 are rejected and the
 
 `rst_n` is asynchronous. It clears every register: nonzero LFSR seed, blank segments, synchroniser released, counters zero.
 
-`info.yaml` `clock_hz` is 10 MHz. `src/config.json` `CLOCK_PERIOD` is 100 ns, the same clock. Under `` `ifdef SIM ``, `ANIM_DIV` is 4.
+`info.yaml` `clock_hz` is 10 MHz. `src/config.json` `CLOCK_PERIOD` is 100 ns, the same clock. Each rolling face is held for 1 000 000 clocks, which is 10 Hz at that clock. The demoboard and the FPGA harness clock the project at `clock_hz`.
 
 ### GDS artwork
 

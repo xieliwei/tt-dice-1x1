@@ -74,7 +74,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
 <header class="mast">
   <div class="wrap">
     <h1 class="pn">tt_um_dice</h1>
-    <div class="meta"><b>PRELIMINARY</b><br>Rev 0.2, December 2026<br>Author: xieliwei</div>
+    <div class="meta"><b>PRELIMINARY</b><br>Rev 0.3, December 2026<br>Author: xieliwei</div>
     <p class="sub">1×1 electronic die. Hold the button to roll. Release it to hold a face on the 7-segment display.</p>
   </div>
 </header>
@@ -143,7 +143,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
         <rect class="box" x="70" y="140" width="140" height="48"/><text class="t" x="140" y="160" text-anchor="middle">Interval count</text><text class="d" x="140" y="176" text-anchor="middle">+1 every clock</text>
         <rect class="box" x="250" y="140" width="150" height="48"/><text class="t" x="325" y="160" text-anchor="middle">Xorshift mix</text><text class="d" x="325" y="176" text-anchor="middle">16 bit</text>
         <rect class="box" x="440" y="140" width="150" height="48"/><text class="t" x="515" y="160" text-anchor="middle">Reject 0 and 7</text><text class="d" x="515" y="176" text-anchor="middle">keep low bits 1–6</text>
-        <rect class="box" x="70" y="224" width="140" height="48"/><text class="t" x="140" y="244" text-anchor="middle">Anim divider</text><text class="d" x="140" y="260" text-anchor="middle">65536 clocks</text>
+        <rect class="box" x="70" y="224" width="140" height="48"/><text class="t" x="140" y="244" text-anchor="middle">Anim divider</text><text class="d" x="140" y="260" text-anchor="middle">1e6 clocks</text>
         <rect class="box" x="250" y="224" width="150" height="48"/><text class="t" x="325" y="244" text-anchor="middle">7-seg map</text><text class="d" x="325" y="260" text-anchor="middle">A–G and DP</text>
       </g>
     </svg>
@@ -236,15 +236,14 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <caption><b>Table 5.</b> Animation rate. The divider counts clocks.</caption>
     <thead><tr><th>Item</th><th class="n">Value</th></tr></thead>
     <tbody>
-      <tr><td>Default <code>ANIM_DIV</code></td><td class="n">65535</td></tr>
-      <tr><td>Clocks on one animation face</td><td class="n">65536</td></tr>
+      <tr><td><code>ANIM_DIV</code></td><td class="n">999999</td></tr>
+      <tr><td>Clocks on one animation face</td><td class="n">1000000</td></tr>
       <tr><td>Step at the documented 10 MHz</td><td class="n">@@ANIM_MS@@ ms, @@ANIM_HZ@@ Hz</td></tr>
       <tr><td>One pass of faces 1 through 6, at 10 MHz</td><td class="n">@@CYCLE_MS@@ ms</td></tr>
-      <tr><td><code>ANIM_DIV</code> under <code>`ifdef SIM</code></td><td class="n">4 (a face changes every 5 clocks)</td></tr>
     </tbody>
   </table>
   </div>
-  <p>Cocotb defines <code>SIM</code>. <code>ANIM_DIV</code> is then 4, so the animation steps every 5 clocks.</p>
+  <p>Each face is held for 1&nbsp;000&nbsp;000 clocks. At 10&nbsp;MHz that is 100&nbsp;ms, 10&nbsp;Hz. One pass of 1 through 6 is 600&nbsp;ms. Cocotb uses the same divider. Selecting the project on the demoboard or the FPGA harness starts the clock at <code>clock_hz</code> from <code>info.yaml</code>, 10&nbsp;MHz, so this is the rate those boards show.</p>
 </section>
 
 <section id="func">
@@ -367,7 +366,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
   <p>On a demoboard or the FPGA harness:</p>
   <ol>
     <li>Select this project.</li>
-    <li>Apply a clock. 10 MHz matches the animation rate in Table 5. At any other frequency the face still changes every 65536 clocks.</li>
+    <li>Apply a clock. 10 MHz matches the animation rate in Table 5. At any other frequency the face still changes every 1&nbsp;000&nbsp;000 clocks.</li>
     <li>Connect <code>uo[7:0]</code> to the demoboard 7-segment display, common cathode, active high. No extra Pmod is required.</li>
     <li>Use <code>ui[0]</code> as the roll button, active low. DIP switches: ON = released (1), OFF = pressed (0).</li>
     <li>Pulse <code>rst_n</code> low. The display goes blank and the decimal point is off.</li>
@@ -375,7 +374,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <li>Release <code>ui[0]</code>. The decimal point goes off once a legal face is stored, and that face stays in 1–6 until the next press.</li>
     <li>Assert reset during a roll. The display returns to blank. If the button is still held when reset is released, a new roll starts two clocks later.</li>
   </ol>
-  <p>RTL tests are cocotb, four cases: defined outputs and a blank display after reset (<code>test_reset_defined</code>), twelve press/release cycles staying in 1–6 with the decimal point on while held and off after release, and at least two different faces (<code>test_roll_range</code>), the idle face held for 50 further clocks (<code>test_idle_holds_last_roll</code>), and a reset in the middle of a roll returning to blank (<code>test_reset_during_roll</code>). The bench drives <code>ena</code> high, <code>uio_in</code> to 0, and the button released except when a test presses it.</p>
+  <p>RTL tests are cocotb, five cases: defined outputs and a blank display after reset (<code>test_reset_defined</code>), twelve press/release cycles staying in 1–6 with the decimal point on while held and off after release, and at least two different faces (<code>test_roll_range</code>), the idle face held for 50 further clocks (<code>test_idle_holds_last_roll</code>), a reset in the middle of a roll returning to blank (<code>test_reset_during_roll</code>), and a held button stepping 1 through 6 once per 1&nbsp;000&nbsp;000 clocks with the decimal point on (<code>test_animation_is_readable</code>). The bench drives <code>ena</code> high, <code>uio_in</code> to 0, and the button released except when a test presses it.</p>
   <div class="code"><button type="button" data-copy="ex1">Copy</button><pre id="ex1">cd test
 pip install -r requirements.txt
 make -B SIM=icarus</pre></div>
@@ -391,13 +390,14 @@ make -B SIM=icarus</pre></div>
   <table>
     <thead><tr><th>Revision</th><th>Date</th><th>Changes</th></tr></thead>
     <tbody>
+      <tr><td>0.3</td><td>December 2026</td><td>Each rolling face is held for 1&nbsp;000&nbsp;000 clocks (10&nbsp;Hz at 10&nbsp;MHz). The previous 65&nbsp;536-clock step was 152&nbsp;Hz.</td></tr>
       <tr><td>0.2</td><td>December 2026</td><td>Two-die Metal4 artwork across the strap gaps. Clock constraint set to 100 ns (10 MHz), the same clock as <code>info.yaml</code>.</td></tr>
       <tr><td>0.1</td><td>December 2026</td><td>First datasheet. RTL behaviour and pinout. Clock text still described a 20 ns constraint.</td></tr>
     </tbody>
   </table>
 </section>
 </main>
-<footer><div class="wrap">tt_um_dice datasheet, Rev 0.2. RTL: <code>src/project.v</code>. Table 4 slack is from the GDS run named there.</div></footer>
+<footer><div class="wrap">tt_um_dice datasheet, Rev 0.3. RTL: <code>src/project.v</code>. Table 4 slack is from the GDS run named there.</div></footer>
 <script>
 {
   for (const b of document.querySelectorAll('[data-copy]')) {

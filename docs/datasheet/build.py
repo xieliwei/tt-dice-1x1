@@ -25,8 +25,8 @@ ROOT = DOCS.parent
 MAX_EACH = 512 * 1024
 MAX_ALL = 1024 * 1024
 
-# Default build steps a face every ANIM_DIV+1 clocks (compare is >=).
-ANIM_CLOCKS = 65535 + 1
+# Face changes when anim_cnt >= ANIM_DIV, so one face is ANIM_DIV+1 clocks.
+ANIM_CLOCKS = 999_999 + 1
 F_DOC_HZ = 10_000_000
 PERIOD_NS = 100.0
 

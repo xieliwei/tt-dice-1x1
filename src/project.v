@@ -39,13 +39,9 @@ module tt_um_dice (
   // ui[0]: active-low roll button (0 = pressed). Other ui_* unused.
   wire btn_async = ui_in[0];
 
-  // SIM uses a short divider.
-`ifdef SIM
-  localparam [15:0] ANIM_DIV = 16'd4;
-`else
-  // 65536 clocks per face: about 152 Hz at 10 MHz.
-  localparam [15:0] ANIM_DIV = 16'd65535;
-`endif
+  // 1_000_000 clocks per face: 10 Hz at the 10 MHz clock in info.yaml.
+  // The harness uses that clock. 65536 clocks is 152 Hz there, and 1..6 reads as an 8.
+  localparam [19:0] ANIM_DIV = 20'd999_999;
 
   localparam [1:0] ST_IDLE    = 2'd0;
   localparam [1:0] ST_ROLLING = 2'd1;
@@ -71,7 +67,7 @@ module tt_um_dice (
   reg [1:0]  state;
   reg [15:0] lfsr;
   reg [15:0] interval_cnt;
-  reg [15:0] anim_cnt;
+  reg [19:0] anim_cnt;
   reg [2:0]  anim_face;  // 1..6 while animating
   reg [2:0]  result;     // 0 = blank idle after reset; else last roll 1..6
   reg        rolling_dp; // DP on while rolling / settling
@@ -103,7 +99,7 @@ module tt_um_dice (
       state         <= ST_IDLE;
       lfsr          <= 16'hA5A5;  // nonzero seed; silicon has no X init
       interval_cnt  <= 16'h0000;
-      anim_cnt      <= 16'h0000;
+      anim_cnt      <= 20'd0;
       anim_face     <= 3'd1;
       result        <= 3'd0;      // blank after reset
       rolling_dp    <= 1'b0;
@@ -117,7 +113,7 @@ module tt_um_dice (
           if (press_edge) begin
             state      <= ST_ROLLING;
             lfsr       <= lfsr_next;
-            anim_cnt   <= 16'h0000;
+            anim_cnt   <= 20'd0;
             anim_face  <= 3'd1;
             rolling_dp <= 1'b1;
           end
@@ -126,7 +122,7 @@ module tt_um_dice (
         ST_ROLLING: begin
           lfsr <= lfsr_next;
           if (anim_cnt >= ANIM_DIV) begin
-            anim_cnt  <= 16'h0000;
+            anim_cnt  <= 20'd0;
             anim_face <= (anim_face >= 3'd6) ? 3'd1 : (anim_face + 3'd1);
           end else begin
             anim_cnt <= anim_cnt + 16'd1;
@@ -147,7 +143,7 @@ module tt_um_dice (
           // Rejection sampling: advance until cand in 1..6 (fair; rejects 0 and 7).
           lfsr <= lfsr_next;
           if (anim_cnt >= ANIM_DIV) begin
-            anim_cnt  <= 16'h0000;
+            anim_cnt  <= 20'd0;
             anim_face <= (anim_face >= 3'd6) ? 3'd1 : (anim_face + 3'd1);
           end else begin
             anim_cnt <= anim_cnt + 16'd1;

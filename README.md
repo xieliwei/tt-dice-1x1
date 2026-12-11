@@ -8,7 +8,7 @@ Tiny Tapeout GF180MCU (`gf180mcuD`) 1×1 tile, 346.64 × 160.72 µm. Top module 
 
 Hold `ui[0]` low to roll. Release it and the 7-segment display stops on a face in 1–6. `uo[7]` is the decimal point and is high while rolling. After `rst_n` the display is blank. While idle the last face stays.
 
-The clock in `info.yaml` and in `src/config.json` is 10 MHz (`CLOCK_PERIOD` 100 ns). A 20 ns constraint missed the slow corner on an earlier placement, so this revision is timed at 100 ns.
+The clock in `info.yaml` and in `src/config.json` is 10 MHz (`CLOCK_PERIOD` 100 ns). A 20 ns constraint missed the slow corner on an earlier placement, so this revision is timed at 100 ns. Each rolling face stays for 1 000 000 clocks, 100 ms at that clock. The demoboard and the FPGA harness use `clock_hz`.
 
 The face comes from a 16-bit xorshift, seed `16'hA5A5`, mixed with the button interval and one bit from the button synchroniser, then rejection-sampled onto 1–6. That is toy entropy, not a cryptographic source.
 
@@ -47,7 +47,7 @@ pip install -r requirements.txt
 make -B SIM=icarus
 ```
 
-The bench checks a blank display after reset, twelve rolls staying in 1–6, the idle face holding for 50 clocks, and a reset during a roll returning to blank.
+The bench checks a blank display after reset, twelve rolls staying in 1–6, the idle face holding for 50 clocks, a reset during a roll returning to blank, and the roll stepping 1 through 6 once per 1 000 000 clocks.
 
 ## License
 

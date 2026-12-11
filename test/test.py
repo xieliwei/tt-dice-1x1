@@ -139,3 +139,54 @@ async def test_reset_during_roll(dut):
     assert dut.uo_out.value.is_resolvable
     assert face_from_uo(uo) == 0
     assert (uo & 0x80) == 0
+
+
+# Clocks one face is shown. src/project.v ANIM_DIV is this minus 1 (compare is >=).
+ANIM_CLOCKS = 1_000_000
+
+
+@cocotb.test()
+async def test_animation_is_readable(dut):
+    """While held, the face steps 1..6 once per 1_000_000 clocks and DP stays on.
+
+    At 10 MHz that is 10 Hz. A 65536-clock step is 152 Hz and reads as an 8.
+    """
+    clock = Clock(dut.clk, 100, unit="ns")
+    cocotb.start_soon(clock.start())
+
+    await reset_dut(dut)
+    await set_button(dut, pressed=True)
+    # Button sync is two flops, then the press edge. Stop on the first rolling 1.
+    started = False
+    for _ in range(8):
+        await ClockCycles(dut.clk, 1)
+        uo = int(dut.uo_out.value)
+        if (uo & 0x80) and face_from_uo(uo) == 1:
+            started = True
+            break
+    assert started, "roll did not start"
+
+    sequence = (1, 2, 3, 4, 5, 6, 1)
+    for face, nxt in zip(sequence, sequence[1:]):
+        uo = int(dut.uo_out.value)
+        assert (uo & 0x80) != 0, "DP should be on while rolling"
+        assert face_from_uo(uo) == face, f"expected {face}, got {face_from_uo(uo)}"
+
+        await ClockCycles(dut.clk, ANIM_CLOCKS - 1)
+        held = face_from_uo(int(dut.uo_out.value))
+        assert held == face, f"face {face} changed early, now {held}"
+        assert (int(dut.uo_out.value) & 0x80) != 0
+
+        await ClockCycles(dut.clk, 1)
+        stepped = face_from_uo(int(dut.uo_out.value))
+        assert stepped == nxt, f"expected {face} then {nxt}, got {stepped}"
+
+    await set_button(dut, pressed=False)
+    await ClockCycles(dut.clk, 20)
+    uo = int(dut.uo_out.value)
+    assert (uo & 0x80) == 0, "DP should be off after release"
+    frozen = face_from_uo(uo)
+    assert 1 <= frozen <= 6, f"frozen face {frozen}"
+    await ClockCycles(dut.clk, 50)
+    assert face_from_uo(int(dut.uo_out.value)) == frozen
+    assert (int(dut.uo_out.value) & 0x80) == 0

@@ -11,4 +11,4 @@ make -B
 
 The dump file is `tb.fst`.
 
-Four cases: blank display after reset, twelve rolls staying in 1–6, the idle face held for 50 clocks, and a reset during a roll returning to blank.
+Five cases: blank display after reset, twelve rolls staying in 1–6, the idle face held for 50 clocks, a reset during a roll returning to blank, and the roll stepping 1 through 6 once per 1 000 000 clocks.
