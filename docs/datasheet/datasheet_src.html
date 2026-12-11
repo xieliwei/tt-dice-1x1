@@ -75,7 +75,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
   <div class="wrap">
     <h1 class="pn">tt_um_dice</h1>
     <div class="meta"><b>PRELIMINARY</b><br>Rev 0.2, December 2026<br>Author: xieliwei</div>
-    <p class="sub">1×1 electronic die. Hold the button to roll, release to freeze a face on the 7-segment display.</p>
+    <p class="sub">1×1 electronic die. Hold the button to roll. Release it to hold a face on the 7-segment display.</p>
   </div>
 </header>
 <nav class="toc" aria-label="Sections"><div class="wrap">
@@ -101,8 +101,8 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     </div>
     <div>
       <h3>Description</h3>
-      <p><code>tt_um_dice</code> is a demoboard die. Press <code>ui[0]</code> and the 7-segment display cycles 1 through 6 with the decimal point lit. Release the button and the display freezes on one face in 1–6. That face stays until the next press. Right after reset the display is blank.</p>
-      <p>The digit you watch while the button is down is an animation counter. The face that freezes is taken from a 16-bit xorshift, mixed with the time the button was held and with a bit from the button synchroniser, then rejected until the low three bits land in 1–6. Treat that as a toy. It is not a cryptographic random source, and it is not specified as one.</p>
+      <p><code>tt_um_dice</code> drives a demoboard 7-segment display. Hold <code>ui[0]</code> low and the display cycles 1 through 6 with the decimal point on. Release it and the display stops on one face in 1–6. That face stays until the next press. After reset the display is blank.</p>
+      <p>While the button is held, the digit is an animation counter. The stored face is the low three bits of a 16-bit xorshift, mixed with the button interval and one synchroniser bit, after codes 0 and 7 are rejected. Toy entropy, not a cryptographic source.</p>
       <table class="stack">
         <caption><b>Table 1.</b> Device summary</caption>
         <tbody>
@@ -189,7 +189,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <caption><b>Table 2.</b> Pin functions</caption>
     <thead><tr><th>Pin</th><th>Name</th><th>Type</th><th>Description</th></tr></thead>
     <tbody>
-      <tr><td>clk</td><td>CLK</td><td>Input</td><td>System clock. 10 MHz (100 ns). The RTL counts clocks and does not contain the period as a number.</td></tr>
+      <tr><td>clk</td><td>CLK</td><td>Input</td><td>System clock. 10 MHz (100 ns).</td></tr>
       <tr><td>rst_n</td><td>RST_N</td><td>Input</td><td>Reset, active low, asynchronous. Clears every register in the module. See Table 7.</td></tr>
       <tr><td>ena</td><td>ENA</td><td>Input</td><td>Design select from the Tiny Tapeout mux. Not used. Tied into an unused net.</td></tr>
       <tr><td>ui[0]</td><td>BTN_n</td><td>Input</td><td>Roll button, active low. 0 is pressed, 1 is released. On a demoboard DIP switch, ON is released and OFF is pressed.</td></tr>
@@ -233,7 +233,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
   </div>
   <div class="scroll">
   <table>
-    <caption><b>Table 5.</b> Animation rate. The divider counts clocks, so the visible rate tracks whatever clock is applied.</caption>
+    <caption><b>Table 5.</b> Animation rate. The divider counts clocks.</caption>
     <thead><tr><th>Item</th><th class="n">Value</th></tr></thead>
     <tbody>
       <tr><td>Default <code>ANIM_DIV</code></td><td class="n">65535</td></tr>
@@ -244,7 +244,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     </tbody>
   </table>
   </div>
-  <p>Cocotb compiles with <code>SIM</code> defined, so the tests step the animation every 5 clocks and do not wait out the 65536-clock divider.</p>
+  <p>Cocotb defines <code>SIM</code>. <code>ANIM_DIV</code> is then 4, so the animation steps every 5 clocks.</p>
 </section>
 
 <section id="func">
@@ -270,15 +270,15 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     <thead><tr><th>State</th><th>What the display shows</th><th>DP</th><th>What leaves the state</th></tr></thead>
     <tbody>
       <tr><td data-l="State">Idle</td><td data-l="Display">Last face, or blank if no roll since reset</td><td data-l="DP">Off</td><td data-l="Exit">A press edge. The animation face is set to 1, the divider clears, DP turns on, and the xorshift steps once.</td></tr>
-      <tr><td data-l="State">Rolling</td><td data-l="Display">Animation, 1 then 2 then 3 then 4 then 5 then 6, then 1 again</td><td data-l="DP">On</td><td data-l="Exit">A release edge. If the xorshift’s low three bits are already in 1–6, that value is stored and the machine returns to idle on that clock. Otherwise it goes to settle.</td></tr>
+      <tr><td data-l="State">Rolling</td><td data-l="Display">Animation, cycling 1 through 6</td><td data-l="DP">On</td><td data-l="Exit">A release edge. If the xorshift’s low three bits are already in 1–6, that value is stored and the machine returns to idle on that clock. Otherwise it goes to settle.</td></tr>
       <tr><td data-l="State">Settle</td><td data-l="Display">The animation keeps cycling</td><td data-l="DP">On</td><td data-l="Exit">Each clock steps the xorshift. The first step whose low three bits are in 1–6 is stored, DP turns off, and the machine returns to idle. A press during settle is ignored.</td></tr>
     </tbody>
   </table>
   </div>
-  <p>The frozen face is the xorshift candidate, not whichever animation digit happened to be showing. After the machine is idle, that face is held until the next press. An unused state encoding returns to idle.</p>
+  <p>The stored face is the xorshift candidate. The animation digit is separate. Idle holds the stored face until the next press. An unused state encoding returns to idle.</p>
 
   <h3>3.2 Reset</h3>
-  <p><code>rst_n</code> is asynchronous. It does not wait for a run of clocks inside the RTL. The cocotb bench holds it low for 10 clocks with the clock running, and for 5 clocks in the mid-roll test. Those are test holds, not a counter in the design.</p>
+  <p><code>rst_n</code> is asynchronous. The cocotb reset test holds it low for 10 clocks. The mid-roll test holds it for 5.</p>
   <div class="scroll">
   <table class="stack">
     <caption><b>Table 7.</b> Reset values</caption>
@@ -287,7 +287,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
       <tr><td data-l="Register"><code>btn_sync</code></td><td data-l="Value"><code>3'b111</code></td><td data-l="Meaning">Reads as released. If the pin is still low when reset rises, a new press is seen two clocks later.</td></tr>
       <tr><td data-l="Register"><code>btn_prev</code></td><td data-l="Value"><code>0</code></td><td data-l="Meaning">No stored press, so the first real press after reset produces an edge.</td></tr>
       <tr><td data-l="Register"><code>state</code></td><td data-l="Value">idle</td><td data-l="Meaning"></td></tr>
-      <tr><td data-l="Register"><code>lfsr</code></td><td data-l="Value"><code>16'hA5A5</code></td><td data-l="Meaning">Non-zero seed. The silicon description does not rely on a power-up X.</td></tr>
+      <tr><td data-l="Register"><code>lfsr</code></td><td data-l="Value"><code>16'hA5A5</code></td><td data-l="Meaning">Nonzero seed.</td></tr>
       <tr><td data-l="Register"><code>interval_cnt</code></td><td data-l="Value"><code>0</code></td><td data-l="Meaning">Free-running counter, cleared.</td></tr>
       <tr><td data-l="Register"><code>anim_cnt</code></td><td data-l="Value"><code>0</code></td><td data-l="Meaning"></td></tr>
       <tr><td data-l="Register"><code>anim_face</code></td><td data-l="Value"><code>1</code></td><td data-l="Meaning">Not displayed until a later press, because idle shows <code>result</code>.</td></tr>
@@ -299,7 +299,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
   <p>Reset during a roll returns to that same blank idle. If the button is still held when reset is released, the synchroniser treats it as a new press and rolling starts again.</p>
 
   <h3>3.3 Entropy</h3>
-  <p class="note">Toy entropy, not cryptography. The mix is button timing, one synchroniser bit, and a 16-bit xorshift. Do not use the face as a key, a nonce, or a secret.</p>
+  <p class="note">Toy entropy. Button timing, one synchroniser bit, and a 16-bit xorshift. Not a cryptographic source.</p>
   <p>While idle the xorshift holds, except for the single step on the press edge. While rolling or settling it steps every clock. The step is a 16-bit xorshift, then a XOR with the mix word. Shifts truncate to 16 bits.</p>
   <ol>
     <li>If the register is <code>16'h0000</code>, substitute <code>16'hA5A5</code> before the shifts. An all-zero word would otherwise stick.</li>
@@ -320,8 +320,8 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
     </tbody>
   </table>
   </div>
-  <p>The candidate face is the low three bits of the stepped word. Values 1, 2, 3, 4, 5 and 6 are kept. Values 0 and 7 are thrown away and the register steps again. On a release whose candidate is already legal, settle is skipped and that candidate is the stored face. Otherwise settle keeps the animation running and steps once per clock until a legal candidate appears. The RTL does not cap how long that takes.</p>
-  <p>If the bits that survive rejection are unbiased, the stored face is uniform on {1, 2, 3, 4, 5, 6}. That is the condition, not a proof that this mix is unbiased. The cocotb roll test checks that twelve presses stay inside 1–6 and are not all the same face. It does not measure bias.</p>
+  <p>The candidate face is the low three bits of the stepped word. Values 1–6 are kept. Values 0 and 7 are rejected and the register steps again. On a release whose candidate is already in 1–6, settle is skipped and that candidate is the stored face. Otherwise settle keeps the animation running and steps once per clock until a legal candidate appears. Settle has no cycle limit.</p>
+  <p>The cocotb roll test checks that twelve presses stay in 1–6 and are not all the same face. It does not measure bias.</p>
 
   <h3>3.4 7-segment map</h3>
   <p>Outputs are active high, for a common-cathode demoboard display. <code>uo[7:0] = {DP, G, F, E, D, C, B, A}</code>. Face 6 lights every segment except B.</p>
@@ -367,7 +367,7 @@ svg .a{fill:none;stroke:var(--acc);stroke-width:1.6}
   <p>On a demoboard or the FPGA harness:</p>
   <ol>
     <li>Select this project.</li>
-    <li>Apply a clock. Use 10 MHz if you want the animation rate in Table 5. Any other clock still rolls; the face then changes every 65536 clocks of that clock.</li>
+    <li>Apply a clock. 10 MHz matches the animation rate in Table 5. At any other frequency the face still changes every 65536 clocks.</li>
     <li>Connect <code>uo[7:0]</code> to the demoboard 7-segment display, common cathode, active high. No extra Pmod is required.</li>
     <li>Use <code>ui[0]</code> as the roll button, active low. DIP switches: ON = released (1), OFF = pressed (0).</li>
     <li>Pulse <code>rst_n</code> low. The display goes blank and the decimal point is off.</li>
@@ -397,7 +397,7 @@ make -B SIM=icarus</pre></div>
   </table>
 </section>
 </main>
-<footer><div class="wrap">tt_um_dice datasheet, Rev 0.2. Behaviour is from <code>src/project.v</code>. Slack in Table 4 is from the GDS run named in that table.</div></footer>
+<footer><div class="wrap">tt_um_dice datasheet, Rev 0.2. RTL: <code>src/project.v</code>. Table 4 slack is from the GDS run named there.</div></footer>
 <script>
 {
   for (const b of document.querySelectorAll('[data-copy]')) {

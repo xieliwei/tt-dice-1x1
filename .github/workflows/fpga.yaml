@@ -2,7 +2,7 @@ name: fpga
 
 on:
   push:
-    # Comment out (or remove) the following line to run the FPGA workflow on every push:
+    # Push is disabled. Run with workflow_dispatch.
     branches: none
   workflow_dispatch:
 

@@ -16,7 +16,7 @@ The face is the low three bits of that word. Values 0 and 7 are rejected and the
 
 `rst_n` is asynchronous. It clears every register: nonzero LFSR seed, blank segments, synchroniser released, counters zero.
 
-`info.yaml` `clock_hz` is 10 MHz. `src/config.json` `CLOCK_PERIOD` is 100 ns, the same clock. Under `` `ifdef SIM `` the animation divider is 4, so the cocotb bench does not wait out 65536 clocks.
+`info.yaml` `clock_hz` is 10 MHz. `src/config.json` `CLOCK_PERIOD` is 100 ns, the same clock. Under `` `ifdef SIM ``, `ANIM_DIV` is 4.
 
 ### GDS artwork
 
@@ -37,7 +37,7 @@ Pinout, slack and the segment map are in the [datasheet](datasheet/datasheet.htm
 1. Select the project on a Tiny Tapeout demoboard (or an FPGA TT harness).
 2. Drive a 10 MHz clock.
 3. Use the onboard 7-segment display on `uo[0:7]`.
-4. Hold `ui[0]` low to roll; release to freeze. With DIP switches, ON is released (1) and OFF is pressed (0).
+4. Hold `ui[0]` low to roll; release to stop the display. With DIP switches, ON is released (1) and OFF is pressed (0).
 5. After reset the display is blank. While the button is held the digit cycles and the decimal point is on. After release the face stays in 1–6 until the next press.
 
 RTL tests (cocotb):

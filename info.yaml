@@ -10,7 +10,6 @@ project:
 
   tiles: "1x1"
 
-  # Match tt_um_qr_spi style (short name). Shuttle uniqueness: github xieliwei.
   top_module:  "tt_um_dice"
 
   source_files:

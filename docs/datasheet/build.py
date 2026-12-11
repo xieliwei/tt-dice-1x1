@@ -1,15 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build datasheet.html from datasheet_src.html.
 
-Embeds the die-face drawings and fills the animation rates and the
-post-route slack table. Same layout as the QR sheet
-(docs/datasheet/datasheet_src.html + build.py -> datasheet.html).
---pdf also writes datasheet.pdf with headless Chrome or Edge, the same
-print-to-pdf step the DPD product sheet uses.
+Embeds the PNGs and fills the animation rates and the slack table.
+--pdf writes datasheet.pdf with headless Chrome or Edge.
 
-Run from the repo root:  python docs/datasheet/build.py
-                         python docs/datasheet/build.py --pdf
-Run from this directory: python build.py
+    python docs/datasheet/build.py
+    python docs/datasheet/build.py --pdf
 """
 
 import argparse
@@ -25,11 +21,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DOCS = HERE.parent
 ROOT = DOCS.parent
 
-# docs/info.md: each project-page image under 512 kb, all of them under 1 MB.
-# 512 * 1024 is the stricter reading that still treats "kb" as a file size.
-# QR's builder does not check; its frame PNG is a few kilobytes. These
-# drawings are larger, so this script refuses a file that would not pass
-# that page limit.
+# Caps on the embedded PNGs: 512 KiB each, 1 MiB together.
 MAX_EACH = 512 * 1024
 MAX_ALL = 1024 * 1024
 
@@ -99,10 +91,7 @@ def embed_images():
         total += len(data)
         print(f"{path.name}: {len(data)} bytes")
         if len(data) >= MAX_EACH:
-            sys.exit(
-                f"{path.name} is {len(data)} bytes, limit is {MAX_EACH} "
-                "(docs/info.md, 512 kb per image)"
-            )
+            sys.exit(f"{path.name} is {len(data)} bytes, limit is {MAX_EACH}")
         blobs[token] = base64.b64encode(data).decode()
     if total >= MAX_ALL:
         sys.exit(f"images total {total} bytes, limit is {MAX_ALL}")
@@ -137,7 +126,7 @@ def render_pdf(html_path, pdf_path):
         sys.exit("could not find Chrome or Edge; set CHROME to the browser path")
     if pdf_path.exists():
         pdf_path.unlink()
-    # No --user-data-dir: with --print-to-pdf that profile makes the browser hang.
+    # --user-data-dir plus --print-to-pdf hangs the browser.
     cmd = [
         browser,
         "--headless=new",
@@ -180,7 +169,7 @@ def main():
         commit = meta.get("commit", "")
         sta_src = (
             f"Corner <code>{worst[0]}</code>, Actions run {run}, commit <code>{commit}</code>. "
-            f"Positive slack meets 100 ns. See Table 4."
+            f"Slack against the 100 ns period is in Table 4."
         )
         sta_note = meta.get("note", "Every corner in Table 4 is from that GDS run.")
         impl = meta.get("impl", "")

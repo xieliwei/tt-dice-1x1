@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Metal4 artwork for the two isometric dice on the 1x1 tile.
+"""Metal4 COVER macros for the two dice on the 1x1 tile.
 
-The source drawing is docs/dice_two_on_tile.png (8 px/µm, die outline).
-Gold pixels become Metal4 (GDS 46/0). One COVER macro is placed in each
-open gap between the gf180 1x1 power straps so the straps stay continuous.
-The dice FSM is not used to draw the picture.
+Source drawing: docs/dice_two_on_tile.png (8 px/µm). Gold pixels go to GDS layer 46/0.
+One macro per open gap between the power straps.
 
-Run from anywhere:  python macros/gen_dice_art.py
+    python macros/gen_dice_art.py
 """
 
 from __future__ import annotations
@@ -54,17 +52,16 @@ STRAP_Y = (3.620, 157.100)
 # Core from the same GDS run: (3.36, 3.92) .. (343.28, 156.80).
 # Stay inside it, and stay below the top Metal4 pins (metal from y=159.72).
 WINDOW = (4.000, 5.000, 342.600, 155.200)
-# Drawn metal to strap metal. Thick-Metal4 space is 0.46; this is looser.
+# Drawn metal to strap metal. Thick Metal4 space is 0.46 µm.
 STRAP_CLEAR = 1.050
-# COVER macro edge to strap metal. CLASS COVER does not trim the straps.
+# COVER edge to strap metal. CLASS COVER does not cut the straps.
 MACRO_CLEAR = 0.150
-# Drawn metal is this pitch, axis-aligned. Magic DRC rejected the curved
-# outlines (2466 errors on the first GDS of this art). 0.80 µm is above
-# the 0.50 µm width and the 0.60 µm space, and it is on the 0.005 µm grid.
+# Axis-aligned pitch. Curved outlines failed Magic DRC (2466 errors on the first art GDS).
+# 0.80 µm is above the 0.50 µm width and the 0.60 µm space, on the 0.005 µm grid.
 PITCH = 0.800
-# Opening radius. Strokes in the PNG are about 2 µm; this removes pixel stairs.
+# PNG strokes are about 2 µm. Opening removes the pixel steps.
 OPEN_R = 0.420
-# Rules we stay above. Thin Metal4 is 0.28. Thick-top LEF is 0.44 / 0.46 / 0.5625.
+# Above thin Metal4 (0.28 µm) and the thick-top LEF numbers (0.44 / 0.46 / 0.5625 µm).
 MIN_WIDTH = 0.50
 MIN_SPACE = 0.60
 MIN_AREA = 0.60
@@ -213,9 +210,8 @@ def build_art() -> list[gdstk.Polygon]:
 
 
 def check(art: list[gdstk.Polygon]) -> None:
-    # Width. The art is opened at MIN_WIDTH/2 before the grid snap, so a
-    # 0.22 µm erosion still has to leave the strokes. The snap moves a
-    # point by at most half a 0.005 µm grid, which stays above 0.46 µm.
+    # Opened at MIN_WIDTH/2 before the grid snap. A 0.22 µm erosion should leave the strokes.
+    # Snap error is at most half of 0.005 µm, still above 0.46 µm of width.
     thin = gdstk.offset(art, -0.22, join="round", tolerance=0.05, precision=0.004)
     if area_of(thin) < 1500:
         raise SystemExit(f"width check collapsed: thin area {area_of(thin):.2f}")

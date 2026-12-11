@@ -27,7 +27,7 @@ module tt_um_dice (
     input  wire [7:0] uio_in,   // IOs: Input path
     output wire [7:0] uio_out,  // IOs: Output path
     output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
-    input  wire       ena,      // always 1 when the design is powered, so you can ignore it
+    input  wire       ena,      // TT design select. Unused here.
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
@@ -39,11 +39,11 @@ module tt_um_dice (
   // ui[0]: active-low roll button (0 = pressed). Other ui_* unused.
   wire btn_async = ui_in[0];
 
-  // Animation divider: fast under SIM so cocotb does not wait forever.
+  // SIM uses a short divider.
 `ifdef SIM
   localparam [15:0] ANIM_DIV = 16'd4;
 `else
-  // ~152 Hz face changes at 10 MHz (visible "rolling").
+  // 65536 clocks per face: about 152 Hz at 10 MHz.
   localparam [15:0] ANIM_DIV = 16'd65535;
 `endif
 
@@ -76,8 +76,8 @@ module tt_um_dice (
   reg [2:0]  result;     // 0 = blank idle after reset; else last roll 1..6
   reg        rolling_dp; // DP on while rolling / settling
 
-  // 16-bit xorshift step, then XOR in mix bits (button timing + meta).
-  // Never allow the all-zero lock-up (xorshift stuck, settle would hang).
+  // 16-bit xorshift, then XOR the mix word (button timing + meta bit).
+  // All-zero sticks, and settle would not finish. Substitute a nonzero word.
   function automatic [15:0] mix16;
     input [15:0] x;
     input [15:0] mix;
@@ -187,7 +187,7 @@ module tt_um_dice (
 
   assign uo_out = {rolling_dp, seg};
 
-  // Placed by src/config.json. No pins. The picture is the metal, not the cells.
+  // Placed by src/config.json. No pins.
   (* keep *) dice_c0 art_c0 ();
   (* keep *) dice_c1 art_c1 ();
   (* keep *) dice_c2 art_c2 ();
